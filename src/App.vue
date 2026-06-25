@@ -764,7 +764,7 @@ const procesarTablaPosiciones = (
     };
   });
 
-  listaPronosticos.forEach((pr) => {
+listaPronosticos.forEach((pr) => {
     const partidoReal = mapaPartidos[pr.partido_id];
 
     // Si el pronóstico apunta a un partido que no existe en la lista de partidos
@@ -793,34 +793,21 @@ const procesarTablaPosiciones = (
       };
     }
 
-    // Conversión y validación de goles
-    const pA =
-      pr.goles_a !== null && pr.goles_a !== undefined
-        ? Number(pr.goles_a)
-        : null;
-    const pB =
-      pr.goles_b !== null && pr.goles_b !== undefined
-        ? Number(pr.goles_b)
-        : null;
-    const rA =
-      partidoReal.goles_a !== null && partidoReal.goles_a !== undefined
-        ? Number(partidoReal.goles_a)
-        : null;
-    const rB =
-      partidoReal.goles_b !== null && partidoReal.goles_b !== undefined
-        ? Number(partidoReal.goles_b)
-        : null;
+    // 🛡️ Helper interno blindado contra tipos, nulos y espacios vacíos
+    const parsearGolesSeguro = (val) => {
+      if (val === null || val === undefined || String(val).trim() === '') return null;
+      const numero = Number(val);
+      return isNaN(numero) ? null : numero;
+    };
 
-    if (
-      pA === null ||
-      pB === null ||
-      rA === null ||
-      rB === null ||
-      isNaN(pA) ||
-      isNaN(pB) ||
-      isNaN(rA) ||
-      isNaN(rB)
-    ) {
+    // Conversión limpia y estricta a números auténticos
+    const pA = parsearGolesSeguro(pr.goles_a);
+    const pB = parsearGolesSeguro(pr.goles_b);
+    const rA = parsearGolesSeguro(partidoReal.goles_a);
+    const rB = parsearGolesSeguro(partidoReal.goles_b);
+
+    // Validación estricta: si falta algún marcador o contiene texto no numérico, ignoramos el cálculo
+    if (pA === null || pB === null || rA === null || rB === null) {
       if (auditoriaPartidos[pr.partido_id]) {
         auditoriaPartidos[pr.partido_id].Pronosticos_Ignorados++;
       }
