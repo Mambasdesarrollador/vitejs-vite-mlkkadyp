@@ -709,10 +709,11 @@ const inicializarQuiniela = async () => {
     miNombreVisual.value =
       mapaPerfiles[user.value.id]?.nombre || user.value.email.split('@')[0];
 
-    // 4. Cargar todos los pronósticos para calcular la tabla
+// 4. Cargar todos los pronósticos para calcular la tabla
     const { data: todosPronosticos, error: errTodos } = await supabase
       .from('pronosticos')
-      .select('user_id, partido_id, goles_a, goles_b');
+      .select('user_id, partido_id, goles_a, goles_b') // 🌟 SIN punto y coma aquí
+      .range(0, 5000); // 🚀 ¡El punto y coma va hasta el final de la cadena!
 
     if (errTodos) throw errTodos;
 
