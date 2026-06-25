@@ -709,13 +709,28 @@ const inicializarQuiniela = async () => {
     miNombreVisual.value =
       mapaPerfiles[user.value.id]?.nombre || user.value.email.split('@')[0];
 
-// 4. Cargar todos los pronósticos para calcular la tabla
-    const { data: todosPronosticos, error: errTodos } = await supabase
-      .from('pronosticos')
-      .select('user_id, partido_id, goles_a, goles_b') // 🌟 SIN punto y coma aquí
-      .range(0, 5000); // 🚀 ¡El punto y coma va hasta el final de la cadena!
+// 4. Cargar todos los pronósticos en bloques (rompe el límite de 1,000 del servidor)
+    let todosPronosticos = [];
+    let desde = 0;
+    let hasta = 999;
+    let descargarMas = true;
 
-    if (errTodos) throw errTodos;
+    while (descargarMas) {
+      const { data: bloque, error: errBloque } = await supabase
+        .from('pronosticos')
+        .select('user_id, partido_id, goles_a, goles_b')
+        .range(desde, hasta);
+
+      if (errBloque) throw errBloque;
+
+      if (bloque && bloque.length > 0) {
+        todosPronosticos = [...todosPronosticos, ...bloque];
+        desde += 1000;
+        hasta += 1000;
+      } else {
+        descargarMas = false; // Se detiene cuando ya no hay más filas que leer
+      }
+    }
 
     procesarTablaPosiciones(datosPartidos, todosPronosticos, mapaPerfiles);
   } catch (error) {
